@@ -14,14 +14,70 @@ final class PayRateService {
         }
         $r = PayRateDTO::fromArray($row);
         $dto = $dto ?? new RelatedRecordDto('employee_pay_rate', (string) $r->id, 'employee_pay_rate', (string) $r->id, null);
-        return array('dto' => $dto, 'fields' => array('employeeId' => $r->employeeName, 'gradeCode' => $r->gradeCode, 'percentage' => $r->percentage, 'effectiveDate' => $r->effectiveDate, 'calculatedRate' => $r->calculatedRate), 'labels' => $this->labelMap(), 'url' => '/modules/ksf_FA_HRM_PayRates/pages/pay_rate_form.php?action=edit&pay_rate_id=' . $r->id, 'label' => $r->getDisplayLabel());
+        // Resolve grade code through CodeMaster
+        $gradeName = $r->gradeCode; // fallback to code value
+        $gradePayload = array(
+            'code_type' => 'hrm.pay_grade',
+            'code_value' => $r->gradeCode,
+            'dto' => new RelatedRecordDto('code_master', '0', 'code_master', '0', null),
+        );
+        if (function_exists('hook_invoke_all')) {
+            hook_invoke_all('ksf_FA_CodeMaster', 'CODEMASTER_RESOLVE', $gradePayload);
+        }
+        $gradeResolved = $gradePayload['result'] ?? null;
+        if ($gradeResolved !== null && is_array($gradeResolved) && isset($gradeResolved['fields']['name'])) {
+            $gradeName = $gradeResolved['fields']['name'];
+        }
+        return array(
+            'dto'    => $dto,
+            'fields' => array(
+                'employeeId' => $r->employeeName,
+                'gradeCode' => $r->gradeCode,
+                'gradeName' => $gradeName,
+                'percentage' => $r->percentage,
+                'effectiveDate' => $r->effectiveDate,
+                'calculatedRate' => $r->calculatedRate,
+            ),
+            'labels' => $this->labelMap(),
+            'url'    => '/modules/ksf_FA_HRM_PayRates/pages/pay_rate_form.php?action=edit&pay_rate_id=' . $r->id,
+            'label'  => $r->getDisplayLabel(),
+            'gradeResolved' => $gradeResolved,
+        );
     }
     public function listAll(): array {
         $rows = $this->repo->findAll();
         $results = array();
         foreach ($rows as $row) {
             $r = PayRateDTO::fromArray($row);
-            $results[] = array('id' => $r->id, 'dto' => new RelatedRecordDto('employee_pay_rate', (string) $r->id, 'employee_pay_rate', (string) $r->id, null), 'fields' => array('employeeId' => $r->employeeName, 'gradeCode' => $r->gradeCode, 'percentage' => $r->percentage, 'effectiveDate' => $r->effectiveDate, 'calculatedRate' => $r->calculatedRate), 'labels' => $this->labelMap(), 'url' => '/modules/ksf_FA_HRM_PayRates/pages/pay_rate_form.php?action=edit&pay_rate_id=' . $r->id, 'label' => $r->getDisplayLabel());
+            // Resolve grade name through CodeMaster for each row
+            $gradeName = $r->gradeCode;
+            $gradePayload = array(
+                'code_type' => 'hrm.pay_grade',
+                'code_value' => $r->gradeCode,
+                'dto' => new RelatedRecordDto('code_master', '0', 'code_master', '0', null),
+            );
+            if (function_exists('hook_invoke_all')) {
+                hook_invoke_all('ksf_FA_CodeMaster', 'CODEMASTER_RESOLVE', $gradePayload);
+            }
+            $gradeResolved = $gradePayload['result'] ?? null;
+            if ($gradeResolved !== null && is_array($gradeResolved) && isset($gradeResolved['fields']['name'])) {
+                $gradeName = $gradeResolved['fields']['name'];
+            }
+            $results[] = array(
+                'id'    => $r->id,
+                'dto'   => new RelatedRecordDto('employee_pay_rate', (string) $r->id, 'employee_pay_rate', (string) $r->id, null),
+                'fields' => array(
+                    'employeeId' => $r->employeeName,
+                    'gradeCode' => $r->gradeCode,
+                    'gradeName' => $gradeName,
+                    'percentage' => $r->percentage,
+                    'effectiveDate' => $r->effectiveDate,
+                    'calculatedRate' => $r->calculatedRate,
+                ),
+                'labels' => $this->labelMap(),
+                'url'    => '/modules/ksf_FA_HRM_PayRates/pages/pay_rate_form.php?action=edit&pay_rate_id=' . $r->id,
+                'label'  => $r->getDisplayLabel(),
+            );
         }
         return $results;
     }
@@ -29,10 +85,38 @@ final class PayRateService {
         $row = $this->repo->findCurrentByEmployee($employeeId);
         if ($row === null) { return null; }
         $r = PayRateDTO::fromArray($row);
-        return array('id' => $r->id, 'gradeCode' => $r->gradeCode, 'percentage' => (float) $r->percentage, 'calculatedRate' => (float) $r->calculatedRate, 'effectiveDate' => $r->effectiveDate);
+        // Resolve grade name through CodeMaster
+        $gradePayload = array(
+            'code_type' => 'hrm.pay_grade',
+            'code_value' => $r->gradeCode,
+            'dto' => new RelatedRecordDto('code_master', '0', 'code_master', '0', null),
+        );
+        if (function_exists('hook_invoke_all')) {
+            hook_invoke_all('ksf_FA_CodeMaster', 'CODEMASTER_RESOLVE', $gradePayload);
+        }
+        $gradeResolved = $gradePayload['result'] ?? null;
+        $gradeName = $r->gradeCode;
+        if ($gradeResolved !== null && is_array($gradeResolved) && isset($gradeResolved['fields']['name'])) {
+            $gradeName = $gradeResolved['fields']['name'];
+        }
+        return array(
+            'id' => $r->id,
+            'gradeCode' => $r->gradeCode,
+            'gradeName' => $gradeName,
+            'percentage' => (float) $r->percentage,
+            'calculatedRate' => (float) $r->calculatedRate,
+            'effectiveDate' => $r->effectiveDate,
+        );
     }
     public function fieldMap(): array { return $this->labelMap(); }
     public function labelMap(): array {
-        return array('employeeId' => _('Employee'), 'gradeCode' => _('Grade Code'), 'percentage' => _('Percentage'), 'effectiveDate' => _('Effective Date'), 'calculatedRate' => _('Calculated Rate'));
+        return array(
+            'employeeId' => _('Employee'),
+            'gradeCode' => _('Grade Code'),
+            'gradeName' => _('Grade Name'),
+            'percentage' => _('Percentage'),
+            'effectiveDate' => _('Effective Date'),
+            'calculatedRate' => _('Calculated Rate'),
+        );
     }
 }

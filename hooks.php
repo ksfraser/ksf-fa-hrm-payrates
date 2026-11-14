@@ -41,7 +41,7 @@ class hooks_ksf_FA_HRM_PayRates extends hooks {
         $data['capabilities'] = self::RESPONDERS;
         return true;
     }
-    public function hasCapability(&$data, $opts {
+    public function hasCapability(&$data, $opts) {
         $capability = is_array($opts) && isset($opts['capability']) ? $opts['capability'] : null;
         if ($capability === null && isset($data['capability'])) { $capability = $data['capability']; }
         $data['has_capability'] = in_array($capability, self::RESPONDERS, true);
@@ -63,9 +63,11 @@ class hooks_ksf_FA_HRM_PayRates extends hooks {
         if (!isset($data['type']) || !is_string($data['type'])) { $data['error'] = 'RELATED_TO_FIELDS requires data[type]'; return null; }
         if ($data['type'] !== 'employee_pay_rate') { return null; }
         if (!isset($data['fields']) || !is_array($data['fields'])) { $data['fields'] = array(); }
+        // Pay rate fields include grade code resolved through CodeMaster
         $data['fields'] = array_merge($data['fields'], array(
             'employeeId' => _('Employee'),
             'gradeCode' => _('Grade Code'),
+            'gradeName' => _('Grade Name'),
             'percentage' => _('Percentage'),
             'effectiveDate' => _('Effective Date'),
             'calculatedRate' => _('Calculated Rate'),
@@ -83,6 +85,7 @@ class hooks_ksf_FA_HRM_PayRates extends hooks {
         $data['fields'] = array(
             'employeeId' => _('Employee'),
             'gradeCode' => _('Grade Code'),
+            'gradeName' => _('Grade Name'),
             'percentage' => _('Percentage'),
             'effectiveDate' => _('Effective Date'),
             'calculatedRate' => _('Calculated Rate'),
