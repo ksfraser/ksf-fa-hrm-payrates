@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+use Ksfraser\FrontAccounting\HRM\PayRates\Service\PayRateService;
+$path_to_root = '../../..';
+include_once($path_to_root . '/includes/session.inc');
+add_access_extensions();
+$autoload = __DIR__ . '/../vendor/autoload.php';
+if (!file_exists($autoload)) { display_error(_('Pay Rates module dependencies are not installed')); exit; }
+require_once $autoload;
+$service = new PayRateService();
+$action = isset($_GET['action']) ? (string) $_GET['action'] : 'list';
+if ($action === 'list') {
+    page(_('Pay Rates'));
+    $rates = $service->listAll();
+    echo '<p>' . _('Pay Rates') . '</p>';
+    echo '<table class="selection">';
+    echo '<thead><tr>' . '<th>' . _('Employee') . '</th>' . '<th>' . _('Grade Code') . '</th>' . '<th>' . _('Percentage') . '</th>' . '<th>' . _('Effective Date') . '</th>' . '<th>' . _('Calculated Rate') . '</th>' . '<th>' . _('Actions') . '</th>' . '</tr></thead><tbody>';
+    foreach ($rates as $r) {
+        echo '<tr>' . '<td>' . htmlspecialchars($r['fields']['employeeId'], ENT_QUOTES, 'UTF-8') . '</td>' . '<td>' . htmlspecialchars($r['fields']['gradeCode'], ENT_QUOTES, 'UTF-8') . '</td>' . '<td>' . htmlspecialchars($r['fields']['percentage'], ENT_QUOTES, 'UTF-8') . '</td>' . '<td>' . htmlspecialchars($r['fields']['effectiveDate'], ENT_QUOTES, 'UTF-8') . '</td>' . '<td>' . htmlspecialchars($r['fields']['calculatedRate'], ENT_QUOTES, 'UTF-8') . '</td>' . '<td><a href="' . htmlspecialchars($r['url'], ENT_QUOTES, 'UTF-8') . '" target="_blank">' . _('Edit') . '</a></td>' . '</tr>';
+    }
+    echo '</tbody></table>';
+    end_page();
+    exit;
+}
+display_error(_('Unknown action'));
+exit;
