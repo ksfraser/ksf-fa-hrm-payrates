@@ -1,8 +1,14 @@
 <?php
 declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\HRM\PayRates\Repository;
+/**
+ * @BABOK Related: BR-PR-001
+ */
 final class PayRateRepository {
     private string $table = 'hrm_employee_pay_rates';
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function findAll(): array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return array(); }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " ORDER BY effective_date DESC, id DESC";
@@ -12,6 +18,9 @@ final class PayRateRepository {
         while (($row = db_fetch_assoc($result)) !== false && $row !== null) { $rows[] = $row; }
         return $rows;
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function findById(int $id): ?array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return null; }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " WHERE id = " . (int) $id;
@@ -20,6 +29,9 @@ final class PayRateRepository {
         $row = db_fetch_assoc($result);
         return $row === false ? null : $row;
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function findByEmployee(string $employeeId): array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return array(); }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " WHERE employee_id = " . $this->escape($employeeId) . " ORDER BY effective_date DESC";
@@ -29,6 +41,9 @@ final class PayRateRepository {
         while (($row = db_fetch_assoc($result)) !== false && $row !== null) { $rows[] = $row; }
         return $rows;
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function findCurrentByEmployee(string $employeeId): ?array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return null; }
         $today = date('Y-m-d');
@@ -40,6 +55,9 @@ final class PayRateRepository {
         $row = db_fetch_assoc($result);
         return $row === false ? null : $row;
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function save(array $data): int {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return 0; }
         // When marking current, unmark others for this employee
@@ -59,6 +77,9 @@ final class PayRateRepository {
         db_query($sql, 'Could not save pay rate');
         return db_insert_id();
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function update(int $id, array $data): void {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return; }
         $sets = [];
@@ -75,6 +96,9 @@ final class PayRateRepository {
         $sql = "UPDATE " . TB_PREF . $this->table . " SET " . implode(', ', $sets) . " WHERE id = " . (int) $id;
         db_query($sql, 'Could not update pay rate');
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function delete(int $id): void {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return; }
         $sql = "DELETE FROM " . TB_PREF . $this->table . " WHERE id = " . (int) $id;

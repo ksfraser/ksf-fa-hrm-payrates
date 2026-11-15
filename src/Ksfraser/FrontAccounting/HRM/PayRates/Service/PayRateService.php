@@ -4,9 +4,20 @@ namespace Ksfraser\FrontAccounting\HRM\PayRates\Service;
 use Ksfraser\FrontAccounting\HRM\PayRates\DTO\PayRateDTO;
 use Ksfraser\FrontAccounting\HRM\PayRates\Repository\PayRateRepository;
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
+/**
+ * @BABOK Related: BR-PR-001
+ * @BABOK Related: BR-PR-002
+ * @BABOK Related: BR-PR-003
+ */
 final class PayRateService {
     private $repo;
+    /**
+     * @BABOK Related: BR-PR-001
+     */
     public function __construct(?PayRateRepository $repo = null) { $this->repo = $repo ?? new PayRateRepository(); }
+    /**
+     * @BABOK Related: BR-PR-002
+     */
     public function resolveById(int $id, ?RelatedRecordDto $dto = null): array {
         $row = $this->repo->findById($id);
         if ($row === null) {
@@ -44,6 +55,9 @@ final class PayRateService {
             'gradeResolved' => $gradeResolved,
         );
     }
+    /**
+     * @BABOK Related: BR-PR-002
+     */
     public function listAll(): array {
         $rows = $this->repo->findAll();
         $results = array();
@@ -81,6 +95,10 @@ final class PayRateService {
         }
         return $results;
     }
+    /**
+     * @BABOK Related: BR-PR-001
+     * @BABOK Related: BR-PR-002
+     */
     public function getCurrentForEmployee(string $employeeId): ?array {
         $row = $this->repo->findCurrentByEmployee($employeeId);
         if ($row === null) { return null; }
@@ -108,7 +126,13 @@ final class PayRateService {
             'effectiveDate' => $r->effectiveDate,
         );
     }
+    /**
+     * @BABOK Related: BR-PR-002
+     */
     public function fieldMap(): array { return $this->labelMap(); }
+    /**
+     * @BABOK Related: BR-PR-002
+     */
     public function labelMap(): array {
         return array(
             'employeeId' => _('Employee'),
