@@ -7,10 +7,12 @@ if (file_exists($autoload_path)) { require_once $autoload_path; }
 require_once __DIR__ . '/includes/common.inc';
 require_once __DIR__ . '/includes/events.inc';
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
-define('SS_ksf_FA_HRM_PayRates', 166 << 8);
-if (!defined('SA_PAYRATE_VIEW')) {
-    define('SA_PAYRATE_VIEW', SS_ksf_FA_HRM_PayRates | 1);
-    define('SA_PAYRATE_MANAGE', SS_ksf_FA_HRM_PayRates | 2);
+if (!defined('SS_KSF_HRM')) {
+    define('SS_KSF_HRM', 117 << 8);
+}
+if (!defined('SA_KSF_HRM_PAYRATE_VIEW')) {
+    define('SA_KSF_HRM_PAYRATE_VIEW', SS_KSF_HRM | 28);
+    define('SA_KSF_HRM_PAYRATE_MANAGE', SS_KSF_HRM | 29);
 }
 /**
  * @BABOK Related: BR-PR-001
@@ -31,9 +33,9 @@ class hooks_ksf_FA_HRM_PayRates extends hooks {
      * @BABOK Related: BR-PR-001
      */
     function install_access() {
-        $security_sections[SS_ksf_FA_HRM_PayRates] = _("Pay Rate Management");
-        $security_areas['SA_PAYRATE_VIEW'] = array(SA_PAYRATE_VIEW, _("View pay rates"));
-        $security_areas['SA_PAYRATE_MANAGE'] = array(SA_PAYRATE_MANAGE, _("Manage pay rates"));
+        $security_sections[SS_KSF_HRM] = _("Pay Rate Management");
+        $security_areas['SA_KSF_HRM_PAYRATE_VIEW'] = array(SA_KSF_HRM_PAYRATE_VIEW, _("View pay rates"));
+        $security_areas['SA_KSF_HRM_PAYRATE_MANAGE'] = array(SA_KSF_HRM_PAYRATE_MANAGE, _("Manage pay rates"));
         return array($security_areas, $security_sections);
     }
     /**
@@ -52,7 +54,7 @@ class hooks_ksf_FA_HRM_PayRates extends hooks {
      * @BABOK Related: BR-PR-001
      */
     public function getModuleConstants(&$data, $opts = null) {
-        $data['constants'] = array('SS_ksf_FA_HRM_PayRates' => SS_ksf_FA_HRM_PayRates, 'SA_PAYRATE_VIEW' => SA_PAYRATE_VIEW, 'SA_PAYRATE_MANAGE' => SA_PAYRATE_MANAGE);
+        $data['constants'] = array('SS_KSF_HRM' => SS_KSF_HRM, 'SA_KSF_HRM_PAYRATE_VIEW' => SA_KSF_HRM_PAYRATE_VIEW, 'SA_KSF_HRM_PAYRATE_MANAGE' => SA_KSF_HRM_PAYRATE_MANAGE);
         return true;
     }
     /**
